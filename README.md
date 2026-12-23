@@ -5,13 +5,9 @@
 [![GUI: Tkinter](https://img.shields.io/badge/GUI-Tkinter-informational.svg)](https://docs.python.org/3/library/tkinter.html)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-A small desktop tool for pulling **intensity line profiles out of images** (microscopy, simulation snapshots, spin-wave maps, camera images) and turning them into **publication-style plots** in the familiar Origin look: four-sided frame, inward ticks, bold labels.
+Draw a line on an image and get its **intensity profile** as a **publication-ready plot**. It works on microscopy images, simulation snapshots, spin-wave maps and camera images, and the plots have the familiar Origin look: four-sided frame, inward ticks, bold labels.
 
-Click two points on the image and you get the profile plot, ready to export as CSV or as a high-DPI figure.
-
-![Journal Line Profiler main window](docs/screenshot.png)
-
-*The main window: the image with the chosen line on the left, extraction and plot settings with a live preview on the right.*
+![Demo: a line is drawn on a ring pattern, the profile follows live, then the averaging, line colour and theme are changed](docs/demo.gif)
 
 ## Contents
 
@@ -25,25 +21,36 @@ Click two points on the image and you get the profile plot, ready to export as C
 
 ## Features
 
-**Extraction**
+**Interface**
 
-- Open PNG, JPG, TIFF, BMP, GIF or WebP images
-- Click two points to define the line; the profile updates immediately
-- **Line-width averaging** across the line (odd widths, 1–101 px) to reduce noise
+- The profile updates live while you draw the line or drag its ends
+- The preview is drawn at the export size, so what you see is what you save
+- Dark and light themes
+- Pixel position and value under the pointer
+- A built-in sample image, so you can try it at once
+
+| Dark | Light |
+| --- | --- |
+| ![Main window, dark theme, Profile tab](docs/screenshot.png) | ![Main window, light theme, Style tab](docs/screenshot-light.png) |
+
+**Profile**
+
+- Open PNG, JPG, TIFF (8-bit, 16-bit and float), BMP, GIF or WebP images
+- **Averaging** across the line to reduce noise (odd widths from 1 px)
 - Channel choice: luminance, red, green or blue
-- Physical units: set an origin and a scale (unit per pixel) with your own unit label
+- Physical units: a scale (unit per pixel), your own unit label and a zero point
 - Optional normalisation (0–1) and Savitzky–Golay smoothing
 
-**Plot styling (Origin look)**
+**Plot style**
 
-- Font, label and tick sizes, bold axis labels, title
-- Tick direction, minor ticks, major tick spacing, manual or automatic axis ranges
+- Font, label and tick sizes, bold labels, title
+- Tick direction, minor ticks, tick spacing, manual or automatic axis ranges
 - Line colour, style and width, markers (with "every N" spacing), frame width
 
 **Export**
 
 - **CSV** of the profile (distance and intensity, headed by your axis labels)
-- Figures as **PNG / PDF / SVG / EPS / TIFF** at 150–1200 DPI with a chosen size in inches
+- Figures as **PNG, PDF, SVG, EPS or TIFF** with an exact size in inches and DPI
 
 ## Installation
 
@@ -57,7 +64,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Dependencies: NumPy, SciPy, Matplotlib and Pillow.
+Dependencies: NumPy, SciPy, Matplotlib, Pillow and [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter).
 
 ## Usage
 
@@ -65,12 +72,13 @@ Dependencies: NumPy, SciPy, Matplotlib and Pillow.
 python journal_line_profiler.py
 ```
 
-1. **Open Image** (Ctrl+O) and pick a file.
-2. Click a **start point** and an **end point** on the image. The line is drawn and the profile appears in the Preview panel.
-3. Adjust **Line Extraction** settings: origin, scale and unit, line width, channel, normalisation, smoothing. Press **Update Profile** to refresh.
-4. Style the graph under **Origin-Style Graph**: labels, fonts, ticks, axis ranges, line style.
-5. **Export CSV** (Ctrl+S) for the raw data, or **Export Figure** (Ctrl+E) for a publication-ready image.
-6. **Reset Line** (Esc) to start over with a new line.
+1. **Open image** (Ctrl+O), or press **Try the sample**.
+2. **Drag a line** across the image, or click its start and end. Hold Shift to keep it level, upright or at 45°.
+3. **Adjust it** by dragging the ends A and B. The plot follows.
+4. Set the channel, averaging, smoothing, scale and unit under **Profile**, and the look of the plot under **Axes** and **Style**.
+5. Choose the size and DPI under **Export**, then press **Export figure** (Ctrl+E) or **Export CSV** (Ctrl+S).
+
+A number field turns red while its text is not a valid number, and the plot keeps the last good value.
 
 | Shortcut | Action |
 | --- | --- |
@@ -81,7 +89,7 @@ python journal_line_profiler.py
 
 ## Example output
 
-A radial line across a synthetic spin-wave-like map, exported at 200 DPI with the default style:
+A radial line across the built-in sample, averaged over 21 px and exported at 200 DPI with the default style. The scale of 2.5 nm per pixel is only an example:
 
 <img src="docs/example_profile.png" alt="Example exported line profile" width="560">
 
@@ -99,7 +107,7 @@ distance_px, intensity = extract_line_profile(img, x0=10, y0=50, x1=300, y1=50,
                                               line_width=5, channel="luminance")
 ```
 
-Importing the module needs Tk installed (it defines the GUI), but no display is needed to call `extract_line_profile`.
+Importing the module needs Tk and CustomTkinter installed (it defines the GUI), but no display is needed to call `extract_line_profile`.
 
 ## Tests
 
@@ -108,7 +116,7 @@ pip install pytest
 pytest
 ```
 
-CI runs the tests on Python 3.10, 3.12 and 3.13 through GitHub Actions.
+CI runs the tests on Python 3.10, 3.12 and 3.13 through GitHub Actions. The tests in `tests/test_gui.py` drive the real window with mouse events, and are skipped where there is no display. On a Linux machine without one, run them with `xvfb-run -a pytest`.
 
 ## License
 

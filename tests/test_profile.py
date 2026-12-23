@@ -34,3 +34,8 @@ def test_diagonal_length():
     img = np.ones((30, 30))
     d, _ = jlp.extract_line_profile(img, 0, 0, 20, 20)
     assert d[-1] == pytest.approx(np.hypot(20, 20))
+
+
+def test_line_needs_two_points():
+    with pytest.raises(ValueError):
+        jlp.extract_line_profile(np.ones((5, 5)), 2, 2, 2, 2)
