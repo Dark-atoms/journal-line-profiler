@@ -222,3 +222,17 @@ def test_theme_can_be_switched(app):
     assert app.canvas.cget("bg") != before
     app._toggle_theme()
     assert app.canvas.cget("bg") == before
+
+
+def test_image_named_on_the_command_line(app, tmp_path, monkeypatch):
+    Image.fromarray(RAMP).save(tmp_path / "given.png")
+    monkeypatch.setattr(jlp, "JournalLineProfiler", lambda: app)
+    monkeypatch.setattr(app, "mainloop", lambda: None)
+    jlp.main([str(tmp_path / "given.png")])
+    assert app.image_name == "given.png"
+
+
+def test_self_check_saves_every_file_type(app, tmp_path):
+    jlp.self_check(app, tmp_path)
+    assert {f.suffix for f in tmp_path.iterdir()} == {".csv", ".png", ".pdf", ".svg", ".eps", ".tiff"}
+    assert all(f.stat().st_size > 5000 for f in tmp_path.iterdir())

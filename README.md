@@ -69,7 +69,7 @@ Dependencies: NumPy, SciPy, Matplotlib, Pillow and [CustomTkinter](https://githu
 ## Usage
 
 ```bash
-python journal_line_profiler.py
+python journal_line_profiler.py              # or: python journal_line_profiler.py image.tif
 ```
 
 1. **Open image** (Ctrl+O), or press **Try the sample**.
@@ -116,7 +116,7 @@ pip install pytest
 pytest
 ```
 
-CI runs the tests on Python 3.10, 3.12 and 3.13 through GitHub Actions. The tests in `tests/test_gui.py` drive the real window with mouse events, and are skipped where there is no display. On a Linux machine without one, run them with `xvfb-run -a pytest`.
+CI runs the tests on Python 3.10, 3.12 and 3.13 through GitHub Actions. On Windows it also packs the program into one `.exe` (`pyinstaller journal_line_profiler.spec`) and checks that it can measure and save. The tests in `tests/test_gui.py` drive the real window with mouse events, and are skipped where there is no display. On a Linux machine without one, run them with `xvfb-run -a pytest`.
 
 ## License
 

@@ -5,7 +5,7 @@ Draw a line on an image, read its intensity profile, and export it as a
 publication-style plot (four-sided frame, inward ticks, bold labels) or CSV.
 
 Usage:
-    python journal_line_profiler.py
+    python journal_line_profiler.py [image]
 
 Dependencies:
     pip install -r requirements.txt
@@ -13,8 +13,15 @@ Dependencies:
 
 import csv
 import os
+import sys
 import tkinter as tk
+import traceback
 from tkinter import colorchooser, filedialog, messagebox
+
+if getattr(sys, "frozen", False):
+    # The packed program would get a new Matplotlib folder, and a slow font search, on every start.
+    os.environ["MPLCONFIGDIR"] = os.path.join(
+        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.cache"), "JournalLineProfiler")
 
 import customtkinter as ctk
 import matplotlib
@@ -1003,5 +1010,37 @@ class JournalLineProfiler(ctk.CTk):
         fig.savefig(path, dpi=self.dpi.value)
 
 
+def self_check(app, folder):
+    """Measure the sample image and save every file type. This tests the packed program."""
+    app.update()
+    app._open_sample()
+    app.points = [(120, 300), (700, 300)]
+    app._update_profile()
+    app.save_csv(os.path.join(folder, "profile.csv"))
+    for kind in ("png", "pdf", "svg", "eps", "tiff"):
+        app.save_figure(os.path.join(folder, f"profile.{kind}"))
+
+
+def main(args):
+    app = JournalLineProfiler()
+    try:
+        import pyi_splash  # exists only in the packed program
+        pyi_splash.close()
+    except ImportError:
+        pass
+    if args[:1] == ["--self-check"]:
+        try:
+            self_check(app, args[1])
+        except Exception:
+            with open(os.path.join(args[1], "error.txt"), "w", encoding="utf-8") as f:
+                traceback.print_exc(file=f)
+            sys.exit(1)
+        app.destroy()
+        return
+    if args:  # an image named on the command line, or dropped on the program's icon
+        app.load_image(args[0])
+    app.mainloop()
+
+
 if __name__ == "__main__":
-    JournalLineProfiler().mainloop()
+    main(sys.argv[1:])

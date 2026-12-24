@@ -1,0 +1,60 @@
+name: windows
+
+# Tests the program on Windows and packs it into JournalLineProfiler.exe.
+# Publishing a release adds the .exe to that release.
+
+on:
+  push:
+    branches: [main]
+    paths: ["journal_line_profiler.*", "requirements.txt", "tests/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["journal_line_profiler.*", "requirements.txt", "tests/**", ".github/workflows/windows.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install -r requirements.txt pytest pyinstaller
+      - name: Run tests
+        run: python -m pytest -v
+      - name: Build
+        run: pyinstaller journal_line_profiler.spec
+      - name: Check that the .exe can measure and save
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          mkdir check
+          dist/JournalLineProfiler.exe --self-check check || { cat check/error.txt; exit 1; }
+          ls -l dist check/profile.{csv,png,pdf,svg,eps,tiff}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: JournalLineProfiler-windows
+          path: dist
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: JournalLineProfiler-windows
+      - name: Add the files to the release
+        run: gh release upload "$TAG" JournalLineProfiler.exe LICENSES.txt --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
