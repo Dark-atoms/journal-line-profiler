@@ -1,6 +1,7 @@
 # Journal Line Profiler
 
 [![tests](https://github.com/Dark-atoms/journal-line-profiler/actions/workflows/tests.yml/badge.svg)](https://github.com/Dark-atoms/journal-line-profiler/actions/workflows/tests.yml)
+[![windows](https://github.com/Dark-atoms/journal-line-profiler/actions/workflows/windows.yml/badge.svg)](https://github.com/Dark-atoms/journal-line-profiler/actions/workflows/windows.yml)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![GUI: Tkinter](https://img.shields.io/badge/GUI-Tkinter-informational.svg)](https://docs.python.org/3/library/tkinter.html)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -53,6 +54,14 @@ Draw a line on an image and get its **intensity profile** as a **publication-rea
 - Figures as **PNG, PDF, SVG, EPS or TIFF** with an exact size in inches and DPI
 
 ## Installation
+
+### Windows: no Python needed
+
+Download [**JournalLineProfiler.exe**](https://github.com/Dark-atoms/journal-line-profiler/releases/latest/download/JournalLineProfiler.exe) and start it. To open an image straight away, drop it on the file.
+
+The program is not signed, so Windows may warn you on the first start. GitHub [builds and tests it](https://github.com/Dark-atoms/journal-line-profiler/actions/workflows/windows.yml) from the code in this repository. If you would rather run the code itself, follow the steps below.
+
+### From source: Windows, macOS and Linux
 
 Requires Python 3.10+ with Tk. Tk is included in the python.org installers for Windows and macOS; on Debian/Ubuntu install it with `sudo apt install python3-tk`.
 
